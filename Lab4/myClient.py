@@ -47,6 +47,11 @@ class MyClient(Client):
                         if self.link:
                             self.link.send(packet, self.addr) # send ACK packet out into the network
 
+                    elif packet.ackFlag == 1: # received a DATA packet
+                        packet = Packet("A", "B", 0, 0, 0, 1, 0, None)
+                        self.link.send(packet, self.addr)
+
+
                 # handle recvd packets for client B (receiver of the file)
                 if self.addr == "B":
                     if packet.synFlag == 1: # received a SYN packet
