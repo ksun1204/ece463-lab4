@@ -21,7 +21,8 @@ class MyClient(Client):
         self.sendFile = sendFile
         self.recvFile = recvFile
         """add your own class fields and initialization code here"""
-
+        self.seq = 0 # Sequence number
+        self.cummulative_ACK = 0 # Cummulative ACK
 
     def handleRecvdPackets(self):
         """Handle packets recvd from the network.
@@ -47,10 +48,6 @@ class MyClient(Client):
                         if self.link:
                             self.link.send(packet, self.addr) # send ACK packet out into the network
 
-                    elif packet.ackFlag == 1: # received a DATA packet
-                        packet = Packet("A", "B", 0, 0, 0, 1, 0, None)
-                        self.link.send(packet, self.addr)
-
 
                 # handle recvd packets for client B (receiver of the file)
                 if self.addr == "B":
@@ -73,7 +70,8 @@ class MyClient(Client):
                         self.connTerminate = 0
 
                     elif packet.ackFlag == 1 and self.connSetup == 0 and self.connTerminate == 0: # received a data packet
-                            self.recvFile.write(packet.payload) # write the contents of the packet to recvFile
+                        self.recvFile.write(packet.payload) # write the contents of the packet to recvFile
+
 
 
     def sendPackets(self):
@@ -93,7 +91,7 @@ class MyClient(Client):
                 if content:
                     packet = Packet("A", "B", 0, 0, 0, 1, 0, content) # create a packet
                     if self.link:
-                        self.link.send(packet, self.addr) # send packet out into the network
+                        self.link.send(packet, self.addr) # send DATA packet out into the network
                 else:
                     # start connection termination
                     packet = Packet("A", "B", 0, 0, 0, 1, 1, None) # create a FIN packet
